@@ -5,7 +5,6 @@ COPY frontend/package.json ./package.json
 RUN npm install
 COPY frontend/ ./
 # Expand the compressed 2027 player list at build time so the browser does not need decompression support.
-RUN node --input-type=commonjs -e "const fs=require('fs');const zlib=require('zlib');const p='src/data/ipl2027AuctionPlayers.json';const d=JSON.parse(fs.readFileSync(p,'utf8'));let decoded;let lastError;for(const inflate of [zlib.inflateSync,zlib.inflateRawSync,zlib.gunzipSync]){try{decoded=inflate(Buffer.from(d.compressed,'base64')).toString('utf8');break;}catch(e){lastError=e;}}if(!decoded)throw lastError||new Error('Unable to decompress 2027 pool');const players=JSON.parse(decoded);if(!Array.isArray(players)||players.length!==Number(d.count))throw new Error('2027 auction pool validation failed');fs.writeFileSync(p,JSON.stringify({encoding:'json',count:players.length,source:d.source,players}));console.log('Validated and bundled '+players.length+' IPL 2027 auction players');"
 ENV VITE_API_BASE_URL=/api
 RUN npm run build
 
