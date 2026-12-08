@@ -16,7 +16,7 @@ const FRANCHISES = [
 ];
 const DEMO_PLAYERS = IPL2025_AUCTION_PLAYERS.map(p=>({...p}));
 async function decodeHistoricalPool2026(){const encoded=HISTORICAL_AUCTION_POOLS.compressed2026;if(!encoded)return [];const binary=atob(encoded);const bytes=Uint8Array.from(binary,ch=>ch.charCodeAt(0));const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate'));return JSON.parse(await new Response(stream).text());}
-async function decodeHistoricalPool2027(){if(Array.isArray(IPL2027_AUCTION_POOL.players)){if(IPL2027_AUCTION_POOL.players.length!==Number(IPL2027_AUCTION_POOL.count))throw new Error('The bundled 2027 player list failed its count check.');return IPL2027_AUCTION_POOL.players;}const encoded=IPL2027_AUCTION_POOL.compressed;if(!encoded)return [];const binary=atob(encoded);const bytes=Uint8Array.from(binary,ch=>ch.charCodeAt(0));let lastError;for(const format of ['deflate','deflate-raw','gzip']){try{const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream(format));const parsed=JSON.parse(await new Response(stream).text());if(!Array.isArray(parsed)||parsed.length!==Number(IPL2027_AUCTION_POOL.count))throw new Error('Decoded player count does not match the bundled 2027 list.');return parsed;}catch(err){lastError=err;}}throw lastError||new Error('Unable to decode the bundled 2027 auction list.');}
+async function decodeHistoricalPool2027(){const players=IPL2027_AUCTION_POOL.players;if(!Array.isArray(players)||players.length!==Number(IPL2027_AUCTION_POOL.count))throw new Error('The bundled 2027 auction list failed validation.');return players;}
 
 const LEGACY_FRANCHISES = {
   KXIP:{short_name:'KXIP',name:'Kings XI Punjab',color:'#d32f2f'},
